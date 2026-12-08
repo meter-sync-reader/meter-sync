@@ -1,0 +1,1 @@
+{"name":"WattWise Admin","short_name":"WattWise","description":"Offline apartment electricity meter readings","start_url":"/","display":"standalone","background_color":"#ffffff","theme_color":"#073663","lang":"en","scope":"/","icons":[{"src":"/meter-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

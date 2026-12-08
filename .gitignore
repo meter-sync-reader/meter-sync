@@ -1,0 +1,4 @@
+/node_modules
+.env
+/wattwise-backend/.env
+/wattwise-backend/node_modules

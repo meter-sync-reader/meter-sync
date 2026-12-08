@@ -10,9 +10,16 @@ importer saves rows there. Other dashboard tiles remain placeholders.
 The app opens on a WattWise sign-in screen and posts the username/password to
 the backend's `POST /api/auth/login` endpoint. API requests use the same origin
 as the frontend. Vite proxies `/api` requests to `http://localhost:5001` during
-local development; Vercel rewrites them to the deployed Render backend, keeping
-the HTTP-only session cookie first-party in the browser. Update the backend
-destination in `vercel.json` if the Render service URL changes.
+local development. On Vercel, the `app` service serves the Vite frontend and
+the `wattwise-backend` Express service receives `/api/*` requests through
+service rewrites. This keeps the HTTP-only session cookie first-party in the
+browser. Both services deploy from this repository's root `vercel.json`.
+
+Configure backend secrets in the Vercel project's environment variables:
+`DATABASE_URL`, `SESSION_SECRET`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`,
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `NEON_STORAGE_BUCKET`.
+Configure `FRONTEND_URL` as the deployed Vercel origin. Never place backend
+secrets in frontend variables such as `VITE_*`.
 
 ## Requirements
 

@@ -246,6 +246,7 @@ function isReadingsSyncResponse(value: unknown): value is ReadingsSyncResponse {
     response.readings.every((item: unknown) => {
       if (typeof item !== "object" || item === null) return false;
       const reading = item as Record<string, unknown>;
+
       return (
         typeof reading.syncId === "string" &&
         typeof reading.apartment === "string" &&
@@ -299,6 +300,7 @@ function ApartmentImportCard({
     }
 
     setIsUploading(true);
+
     setMessage("");
     setIsError(false);
     setSkippedRows([]);
@@ -330,7 +332,7 @@ function ApartmentImportCard({
 
       setMessage(
         `${result.imported ?? 0} apartments imported, ${result.skipped ?? 0} skipped, ` +
-          `${result.blocksCreated ?? 0} new blocks created.`
+        `${result.blocksCreated ?? 0} new blocks created.`
       );
       setSkippedRows(result.skippedRows ?? []);
       onImported?.();
@@ -617,14 +619,14 @@ function App() {
   const [setupMessage, setSetupMessage] = useState("");
   const availableReadingBlocks: RecordingBlock[] = communityBlocks.length > 0
     ? communityBlocks.map((block) => ({
-        id: block.id,
-        letter: block.id,
-        name: block.name,
-        apartments: block.apartments.length,
-        flatNumbers: block.apartments
-          .map((apartment) => apartment.flatNumber)
-          .sort((first, second) => flatNumberCollator.compare(second, first))
-      }))
+      id: block.id,
+      letter: block.id,
+      name: block.name,
+      apartments: block.apartments.length,
+      flatNumbers: block.apartments
+        .map((apartment) => apartment.flatNumber)
+        .sort((first, second) => flatNumberCollator.compare(second, first))
+    }))
     : readingBlocks;
   const selectedBlock =
     availableReadingBlocks.find((block) => block.letter === readingBlock) ?? availableReadingBlocks[0];
@@ -862,7 +864,7 @@ function App() {
         if (active) {
           setSetupMessage(
             `Could not refresh billing setup. ${loadError instanceof Error ? loadError.message : "Check your connection."} ` +
-              "Any cached setup is still available."
+            "Any cached setup is still available."
           );
         }
       } finally {
@@ -927,7 +929,7 @@ function App() {
         if (active) {
           setApartmentLoadError(
             `Could not refresh apartments. ${loadError instanceof Error ? loadError.message : "Check your connection."} ` +
-              "Any cached list is still available."
+            "Any cached list is still available."
           );
         }
       } finally {
@@ -1441,13 +1443,13 @@ function App() {
       setIsSyncError(false);
       setSyncMessage(
         `Sync complete: ${syncedCount} pending ${syncedCount === 1 ? "reading" : "readings"} uploaded; ` +
-          "latest backend apartments, readings, and billing setup downloaded. Local data is cached for offline use."
+        "latest backend apartments, readings, and billing setup downloaded. Local data is cached for offline use."
       );
     } catch (syncError) {
       setIsSyncError(true);
       setSyncMessage(
         `${syncError instanceof Error ? syncError.message : "Could not sync readings."} ` +
-          "Your readings remain saved on this device; try again when connected."
+        "Your readings remain saved on this device; try again when connected."
       );
     } finally {
       setIsSyncingReadings(false);
@@ -1938,27 +1940,27 @@ function App() {
                 ) : (
                   <>
                     {filteredCommunityBlocks.map((block, index) => {
-                        const colors = ["blue", "green", "amber", "purple"];
-                        const blockCode = block.name.replace(/^block\s+/i, "").trim();
-                        return (
-                          <article className="block-card" key={block.id}>
-                            <span className={`block-letter block-letter-${colors[index % colors.length]}`}>
-                              {blockCode.charAt(0).toUpperCase() || "#"}
-                            </span>
-                            <span className="block-copy">
-                              <strong>{block.name}</strong>
-                              <span>{block.apartments.length} apartments</span>
-                            </span>
-                            <span className="block-chevron" aria-hidden="true" />
-                          </article>
-                        );
-                      })}
+                      const colors = ["blue", "green", "amber", "purple"];
+                      const blockCode = block.name.replace(/^block\s+/i, "").trim();
+                      return (
+                        <article className="block-card" key={block.id}>
+                          <span className={`block-letter block-letter-${colors[index % colors.length]}`}>
+                            {blockCode.charAt(0).toUpperCase() || "#"}
+                          </span>
+                          <span className="block-copy">
+                            <strong>{block.name}</strong>
+                            <span>{block.apartments.length} apartments</span>
+                          </span>
+                          <span className="block-chevron" aria-hidden="true" />
+                        </article>
+                      );
+                    })}
                     {communityBlocks.length === 0 && (
                       <p className="apartment-empty">No apartments have been added to this community yet.</p>
                     )}
                     {communityBlocks.length > 0 && filteredCommunityBlocks.length === 0 && (
-                        <p className="apartment-empty">No apartments match “{apartmentSearch}”.</p>
-                      )}
+                      <p className="apartment-empty">No apartments match “{apartmentSearch}”.</p>
+                    )}
                   </>
                 )}
               </div>

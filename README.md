@@ -8,10 +8,11 @@ the Apartments list loads its block and unit data from the backend, and the CSV
 importer saves rows there. Other dashboard tiles remain placeholders.
 
 The app opens on a WattWise sign-in screen and posts the username/password to
-the backend's `POST /api/auth/login` endpoint. Set `VITE_API_URL` in the
-frontend `.env` to the backend origin (for example `http://localhost:5001`).
-The backend must allow the frontend origin through CORS and credentialed
-requests.
+the backend's `POST /api/auth/login` endpoint. API requests use the same origin
+as the frontend. Vite proxies `/api` requests to `http://localhost:5001` during
+local development; Vercel rewrites them to the deployed Render backend, keeping
+the HTTP-only session cookie first-party in the browser. Update the backend
+destination in `vercel.json` if the Render service URL changes.
 
 ## Requirements
 

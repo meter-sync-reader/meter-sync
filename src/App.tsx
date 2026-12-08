@@ -298,12 +298,6 @@ function ApartmentImportCard({
       return;
     }
 
-    if (!apiBaseUrl) {
-      setIsError(true);
-      setMessage("Import service is not configured. Set VITE_API_URL and restart the app.");
-      return;
-    }
-
     setIsUploading(true);
     setMessage("");
     setIsError(false);
@@ -412,11 +406,6 @@ function LoginScreen({ onLogin, apiBaseUrl, initialMessage }: LoginScreenProps) 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-
-    if (!apiBaseUrl) {
-      setMessage("Sign-in service is not configured. Set VITE_API_URL and restart the app.");
-      return;
-    }
 
     setIsSubmitting(true);
 
@@ -596,7 +585,7 @@ function App() {
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [authMessage, setAuthMessage] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "") ?? "";
+  const apiBaseUrl = window.location.origin;
   const [reading, setReading] = useState("");
   const [readings, setReadings] = useState<MeterReading[]>([]);
   const [isSyncingReadings, setIsSyncingReadings] = useState(false);
@@ -689,18 +678,6 @@ function App() {
         }
       } catch {
         if (active) setAuthMessage("Could not load the saved offline profile.");
-      }
-
-      if (!apiBaseUrl) {
-        if (active) {
-          setAuthMessage(
-            cachedUser
-              ? "Offline mode: showing data saved on this device. Connect to sync."
-              : "Sign-in service is not configured. Set VITE_API_URL and restart the app."
-          );
-        }
-        setIsCheckingSession(false);
-        return;
       }
 
       try {
@@ -840,13 +817,6 @@ function App() {
           );
         }
 
-        if (!apiBaseUrl) {
-          if (active && !cachedSetup) {
-            setSetupMessage("No billing setup saved on this device yet. Connect and sync to download it.");
-          }
-          return;
-        }
-
         if (active) setIsLoadingSetup(true);
         const response = await fetch(`${apiBaseUrl}/api/billing/setup`, {
           credentials: "include"
@@ -919,13 +889,6 @@ function App() {
         if (active && cached) {
           setCommunityBlocks(cached.blocks);
           setTotalApartments(cached.totalApartments);
-        }
-
-        if (!apiBaseUrl) {
-          if (active && !cached) {
-            setApartmentLoadError("No apartment list is saved on this device yet. Connect and sync to download it.");
-          }
-          return;
         }
 
         if (active) setIsLoadingApartments(true);
@@ -1090,7 +1053,7 @@ function App() {
 
       let savedToBackend = false;
       let backendFailure = "";
-      if (activeUser && apiBaseUrl) {
+      if (activeUser) {
         const controller = new AbortController();
         const timeoutId = window.setTimeout(() => controller.abort(), 3000);
         try {
@@ -1207,11 +1170,6 @@ function App() {
   }
 
   async function handleLogout() {
-    if (!apiBaseUrl) {
-      setAuthMessage("Sign-in service is not configured. Could not end the server session.");
-      return;
-    }
-
     setIsLoggingOut(true);
     setAuthMessage("");
     try {
@@ -1251,12 +1209,6 @@ function App() {
     if (!activeUser) {
       setIsSyncError(true);
       setSyncMessage("Sign in before syncing data.");
-      return;
-    }
-
-    if (!apiBaseUrl) {
-      setIsSyncError(true);
-      setSyncMessage("Sync service is not configured. Data remains saved on this device.");
       return;
     }
 

@@ -19,7 +19,9 @@ rewrites when the variable is unset. Cross-origin production requests require
 the backend's `FRONTEND_URL` to match the deployed frontend origin (for example
 `https://meter-sync.metersync.workers.dev`, without a trailing slash). Multiple
 allowed origins can be comma-separated. The backend normalizes configured
-origins; production session cookies use `SameSite=None; Secure`.
+origins. For HTTPS frontends on another site, the backend uses
+`SameSite=None; Secure` session cookies and trusts the hosting proxy, including
+when `NODE_ENV` is not set to `production`.
 
 Configure backend secrets in the Vercel project's environment variables:
 `DATABASE_URL`, `SESSION_SECRET`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`,

@@ -17,10 +17,16 @@ const app = express();
 
 const PORT = process.env.PORT || 5001;
 const isProduction = process.env.NODE_ENV === "production";
-const sessionCookieSameSite = isProduction ? "none" : "lax";
 const allowedFrontendOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
     .split(",")
     .map((value) => new URL(value.trim()).origin);
+const usesCrossSiteFrontend = allowedFrontendOrigins.some((origin) => {
+    const url = new URL(origin);
+    return url.protocol === "https:" &&
+        !["localhost", "127.0.0.1"].includes(url.hostname);
+});
+const secureSessionCookie = isProduction || usesCrossSiteFrontend;
+const sessionCookieSameSite = secureSessionCookie ? "none" : "lax";
 
 // ==========================================
 // 1. DATABASE CONNECTION
@@ -475,7 +481,7 @@ app.use(express.text({
     limit: "2mb"
 }));
 
-if (isProduction) {
+if (isProduction || usesCrossSiteFrontend) {
     app.set("trust proxy", 1);
 }
 
@@ -502,7 +508,7 @@ app.use(session({
 
     cookie: {
         httpOnly: true,
-        secure: isProduction,
+        secure: secureSessionCookie,
         sameSite: sessionCookieSameSite,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         path: "/"
@@ -1322,7 +1328,7 @@ app.post("/api/auth/logout", (req, res) => {
 
         res.clearCookie("wattwise.sid", {
             httpOnly: true,
-            secure: isProduction,
+            secure: secureSessionCookie,
             sameSite: sessionCookieSameSite,
             path: "/"
         });

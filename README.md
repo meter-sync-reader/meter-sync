@@ -16,13 +16,15 @@ the value. For example, use `https://your-backend.example.com`. Vite proxies
 variable is unset. On Vercel, the `app` service serves the Vite frontend and the
 `wattwise-backend` Express service receives `/api/*` requests through service
 rewrites when the variable is unset. Cross-origin production requests require
-the backend's `FRONTEND_URL` to match the deployed frontend origin; production
-session cookies use `SameSite=None; Secure`.
+the backend's `FRONTEND_URL` to match the deployed frontend origin (for example
+`https://meter-sync.metersync.workers.dev`, without a trailing slash). Multiple
+allowed origins can be comma-separated. The backend normalizes configured
+origins; production session cookies use `SameSite=None; Secure`.
 
 Configure backend secrets in the Vercel project's environment variables:
 `DATABASE_URL`, `SESSION_SECRET`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`,
 `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `NEON_STORAGE_BUCKET`.
-Configure `FRONTEND_URL` as the deployed Vercel origin. Never place backend
+Configure `FRONTEND_URL` as the deployed frontend origin. Never place backend
 secrets in frontend variables such as `VITE_*`.
 
 ## Requirements

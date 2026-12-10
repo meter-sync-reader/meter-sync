@@ -18,6 +18,9 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 const isProduction = process.env.NODE_ENV === "production";
 const sessionCookieSameSite = isProduction ? "none" : "lax";
+const allowedFrontendOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+    .split(",")
+    .map((value) => new URL(value.trim()).origin);
 
 // ==========================================
 // 1. DATABASE CONNECTION
@@ -442,7 +445,27 @@ async function migrateLegacyReadings(communityId) {
 // ==========================================
 
 app.use(cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin: (requestOrigin, callback) => {
+        if (!requestOrigin) {
+            callback(null, true);
+            return;
+        }
+
+        let normalizedOrigin;
+        try {
+            normalizedOrigin = new URL(requestOrigin).origin;
+        } catch (error) {
+            callback(error);
+            return;
+        }
+
+        callback(
+            null,
+            allowedFrontendOrigins.includes(normalizedOrigin)
+                ? normalizedOrigin
+                : false
+        );
+    },
     credentials: true
 }));
 

@@ -17,6 +17,7 @@ const app = express();
 
 const PORT = process.env.PORT || 5001;
 const isProduction = process.env.NODE_ENV === "production";
+const sessionCookieSameSite = isProduction ? "none" : "lax";
 
 // ==========================================
 // 1. DATABASE CONNECTION
@@ -479,7 +480,7 @@ app.use(session({
     cookie: {
         httpOnly: true,
         secure: isProduction,
-        sameSite: "lax",
+        sameSite: sessionCookieSameSite,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         path: "/"
     }
@@ -1299,7 +1300,7 @@ app.post("/api/auth/logout", (req, res) => {
         res.clearCookie("wattwise.sid", {
             httpOnly: true,
             secure: isProduction,
-            sameSite: "lax",
+            sameSite: sessionCookieSameSite,
             path: "/"
         });
 

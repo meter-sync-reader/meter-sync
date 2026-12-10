@@ -431,7 +431,9 @@ function LoginScreen({ onLogin, apiBaseUrl, initialMessage }: LoginScreenProps) 
             "message" in result &&
             typeof result.message === "string"
             ? result.message
-            : "Unable to sign in. Please check your credentials and try again.";
+            : response.status === 405
+              ? "The API rejected the login request. Set VITE_API_URL to the backend origin (without /api), then rebuild and redeploy the frontend."
+              : `Unable to sign in (HTTP ${response.status}). Please check your credentials and try again.`;
         setMessage(detail);
         return;
       }
@@ -587,7 +589,8 @@ function App() {
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [authMessage, setAuthMessage] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const apiBaseUrl = window.location.origin;
+  const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+  const apiBaseUrl = configuredApiUrl || window.location.origin;
   const [reading, setReading] = useState("");
   const [readings, setReadings] = useState<MeterReading[]>([]);
   const [isSyncingReadings, setIsSyncingReadings] = useState(false);
